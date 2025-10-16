@@ -14,7 +14,13 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxt/ui', '@wgr-sa/nuxt-panzoom', 'dayjs-nuxt'],
+  modules: ['@nuxt/ui', '@wgr-sa/nuxt-panzoom', 'dayjs-nuxt', '@vueuse/sound/nuxt'],
+
+  sound: {
+    sounds: {
+      scan: true
+    }
+  },
 
   panzoom: {
     addControls: true, // Add PanzoomControls component 

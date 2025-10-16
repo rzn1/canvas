@@ -12,7 +12,9 @@ import { onSnapshot, collection } from "firebase/firestore";
 import { useFirebase } from "~/composables/useFire";
 import { initCooldown, hasCooldown } from '~/composables/useManager';
 import type { IUser } from '~/types/IUser';
+import { useSound } from '@vueuse/sound'
 
+const { play } = useSound('/sounds/tile.mp3')
 const canvas = ref<HTMLCanvasElement>()
 const ctx = ref<CanvasRenderingContext2D | null | undefined>(undefined);
 const gridSize = 20
@@ -30,6 +32,7 @@ function createTile(row: number, col: number, color: string) {
     createTile(row, col, color);
     drawTile(row, col, color);
     addCooldown();
+    play();
 }
 
 async function addCooldown() {
@@ -60,7 +63,6 @@ const placeTile = (event: MouseEvent) => {
 
 const drawCanvas = () => {
     if (!ctx.value) return;
-    ctx.value.imageSmoothingEnabled = false;
     ctx.value.clearRect(0, 0, canvasWidth, canvasHeight)
 
     for (let row = 0; row < rows; row++) {
@@ -148,7 +150,13 @@ onMounted(async () => {
     canvas.value.style.width = `${canvasWidth}px`;
     canvas.value.style.height = `${canvasHeight}px`;
 
-    ctx.value = canvas.value.getContext('2d')
+    ctx.value = canvas.value.getContext('2d');
+    if (ctx.value) {
+        ctx.value.imageSmoothingEnabled = false;
+        (ctx.value as any).mozImageSmoothingEnabled = false;
+        (ctx.value as any).webkitImageSmoothingEnabled = false;
+        ctx.value.scale(ratio, ratio);
+    }
     drawCanvas();
 
     onSnapshot(collection(firestore, 'tileData'), (docSnapshot) => {
@@ -164,5 +172,6 @@ onMounted(async () => {
 <style scoped>
 canvas {
     cursor: crosshair;
+    image-rendering: pixelated;
 }
 </style>
